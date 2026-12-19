@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import csv
 import json
+from hashlib import sha256
 import shutil
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -114,12 +115,16 @@ def write_site():
         nodes = svg[svg.index('>', svg.index('<svg')) + 1:svg.index('</svg>')].strip()
         sprite.append(f'<symbol id="i-{name}" viewBox="0 0 24 24">{nodes}</symbol>')
     html = (WEB / 'index.html').read_text().replace('<!--ICONS-->', ''.join(sprite))
-    (DIST / 'index.html').write_text(html)
     for name in ['style.css', 'app.js', 'map.js', 'geography.svg', 'tram.svg', 'logo.svg']:
         shutil.copyfile(WEB / name, DIST / name)
     shutil.copyfile(inter / 'files/inter-latin-wght-normal.woff2', DIST / 'inter.woff2')
     for package, name in [(lucide, 'lucide'), (inter, 'inter')]:
         shutil.copyfile(package / 'LICENSE', DIST / f'{name}-license.txt')
+    # Keep a cached script from a previous deployment out of a new release.
+    for asset in ['style.css', 'schedule.js', 'app.js', 'map.js']:
+        revision = sha256((DIST / asset).read_bytes()).hexdigest()[:12]
+        html = html.replace(f'./{asset}"', f'./{asset}?v={revision}"')
+    (DIST / 'index.html').write_text(html, encoding='utf-8')
     (DIST / '.nojekyll').touch()
 
 

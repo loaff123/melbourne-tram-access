@@ -370,5 +370,6 @@ document.addEventListener('input', (e) => {
     fillRows();
   }
 });
+// Register the map observer only once its UI callbacks and state exist.
+const mapView = createMapView();
 render();
-mapView.reset();

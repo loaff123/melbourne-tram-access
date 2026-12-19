@@ -1,7 +1,7 @@
 'use strict';
 
 // Pixel-constant symbols over a local, projected OSM background and GTFS tracks.
-const mapView = (() => {
+function createMapView() {
   const area = document.querySelector('#map');
   const svg = document.querySelector('#network');
   const ends = Object.values(schedule.destination);
@@ -367,4 +367,4 @@ const mapView = (() => {
       return playing;
     },
   };
-})();
+}

@@ -199,3 +199,18 @@ test('the demo and README link to each other', async ({ page }) => {
   await expect(returned).toHaveURL(demo);
   await expect(returned.locator('#count')).toHaveText('94');
 });
+
+test('delayed UI script cannot trigger a premature map render', async ({ page }) => {
+  // Recreate a cold load where layout has time to settle between the two scripts.
+  let intercepted = false;
+  await page.route(/\/app\.js(\?.*)?$/, async (request) => {
+    intercepted = true;
+    await new Promise((resolve) => setTimeout(resolve, 750));
+    await request.continue();
+  });
+  await page.reload();
+  expect(intercepted).toBe(true);
+  await checkMap(page, baseline);
+  await action(page, 'remove').click();
+  await checkMap(page, removed);
+});
