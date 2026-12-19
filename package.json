@@ -1,0 +1,18 @@
+{
+  "name": "melbourne-tram-access",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "build": ".venv/bin/python build.py",
+    "check": ".venv/bin/python scripts/fetch.py && .venv/bin/python -m unittest discover -s tests -v && pnpm build && .venv/bin/python scripts/audit.py && pnpm test",
+    "test": "playwright test",
+    "start": ".venv/bin/python -m http.server 3000 --directory dist --bind 0.0.0.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "5.3.2",
+    "@playwright/test": "1.66.1",
+    "lucide-static": "1.94.0",
+    "prettier": "3.6.2"
+  }
+}
